@@ -1,0 +1,193 @@
+rules_version = '2';
+
+// =============================================================================
+// N4A CommonBase — Firestore Security Rules (deny-by-default)
+//
+// Data layout
+//   applications/{appId}                                   App Access Registry (admin-managed)
+//   applications/{appId}/members/{uid}                     Entitlement (admin-managed; self-enroll only
+//                                                          when the registry sets selfEnrollment == true)
+//   applications/{appId}/users/{uid}                       Per-user manifest { collections, updatedAt }
+//   applications/{appId}/users/{uid}/records/{coll}/items/{id}   Business records (entity envelope)
+//   applications/{appId}/users/{uid}/migrations/{migrationId}    Sanitized migration job metadata
+//
+// Authorization = authenticated uid  AND  app registered + active
+//                 AND (custom claim cbApps contains appId  OR  active membership doc)
+// The appId/ownerId inside documents are never trusted on their own: they must
+// equal the path segments, and the path owner must equal request.auth.uid.
+// No collection-group rules exist, so collection-group queries are denied.
+// =============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------------------------------------------------------------- helpers
+
+    function signedIn() {
+      return request.auth != null && request.auth.uid is string;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function validAppId(appId) {
+      return appId.matches('^[a-z][a-z0-9-]{1,47}$');
+    }
+
+    function appPath(appId) {
+      return /databases/$(database)/documents/applications/$(appId);
+    }
+
+    function memberPath(appId, uid) {
+      return /databases/$(database)/documents/applications/$(appId)/members/$(uid);
+    }
+
+    function appActive(appId) {
+      return exists(appPath(appId)) && get(appPath(appId)).data.get('status', '') == 'active';
+    }
+
+    // Trusted custom claim set by the Admin SDK: cbApps: ["planner", ...]
+    function hasAppClaim(appId) {
+      return request.auth.token.get('cbApps', []) is list
+          && appId in request.auth.token.get('cbApps', []);
+    }
+
+    function isMember(appId) {
+      return exists(memberPath(appId, request.auth.uid))
+          && get(memberPath(appId, request.auth.uid)).data.get('status', '') == 'active';
+    }
+
+    // Full entitlement check for app `appId` on data owned by `uid`.
+    function canAccess(appId, uid) {
+      return isOwner(uid)
+          && validAppId(appId)
+          && appActive(appId)
+          && (hasAppClaim(appId) || isMember(appId));
+    }
+
+    function isIsoTimestamp(v) {
+      return v is string && v.size() <= 40
+          && v.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,9})?Z$');
+    }
+
+    // ---------------------------------------------------------------- entity envelope
+
+    function entityAllowedKeys() {
+      return ['id', 'appId', 'ownerId', 'collection', 'schemaVersion', 'revision',
+              'createdAt', 'updatedAt', 'serverUpdatedAt', 'data', 'migrationId'];
+    }
+
+    function entityRequiredKeys() {
+      return ['id', 'appId', 'ownerId', 'collection', 'schemaVersion', 'revision',
+              'createdAt', 'updatedAt', 'serverUpdatedAt', 'data'];
+    }
+
+    function validEntity(d, appId, uid, coll, objectId) {
+      return d.keys().hasOnly(entityAllowedKeys())
+          && d.keys().hasAll(entityRequiredKeys())
+          // metadata must match the path — never trusted from the client alone
+          && d.id == objectId
+          && d.appId == appId
+          && d.ownerId == uid
+          && d.ownerId == request.auth.uid
+          && d.collection == coll
+          && coll.matches('^[A-Za-z][A-Za-z0-9_-]{0,63}$')
+          && objectId.matches('^[A-Za-z0-9_-]{1,128}$')
+          && d.schemaVersion is int && d.schemaVersion >= 1 && d.schemaVersion <= 10000
+          && d.revision is int && d.revision >= 1
+          && isIsoTimestamp(d.createdAt)
+          && isIsoTimestamp(d.updatedAt)
+          && d.serverUpdatedAt == request.time
+          && d.data is map
+          && (!('migrationId' in d) || (d.migrationId is string && d.migrationId.size() <= 64));
+    }
+
+    // ---------------------------------------------------------------- registry
+
+    match /applications/{appId} {
+      // Signed-in users may read an app's public registry entry (status, selfEnrollment, name).
+      allow get: if signedIn() && validAppId(appId);
+      allow list, create, update, delete: if false;   // Admin SDK only
+
+      match /members/{uid} {
+        allow get: if isOwner(uid);
+        // Self-enrollment, only when the admin-managed registry enables it.
+        allow create: if isOwner(uid)
+                      && validAppId(appId)
+                      && appActive(appId)
+                      && get(appPath(appId)).data.get('selfEnrollment', false) == true
+                      && request.resource.data.keys().hasOnly(['uid', 'status', 'role', 'source', 'enrolledAt'])
+                      && request.resource.data.keys().hasAll(['uid', 'status', 'role', 'source', 'enrolledAt'])
+                      && request.resource.data.uid == uid
+                      && request.resource.data.status == 'active'
+                      && request.resource.data.role == 'user'
+                      && request.resource.data.source == 'self'
+                      && request.resource.data.enrolledAt == request.time;
+        allow list, update, delete: if false;          // Admin SDK only (suspension, roles)
+      }
+
+      // ------------------------------------------------------------ user space
+
+      match /users/{uid} {
+        // Collection manifest (lets clients enumerate their collections for export).
+        allow get: if canAccess(appId, uid);
+        allow create, update: if canAccess(appId, uid)
+                              && request.resource.data.keys().hasOnly(['collections', 'updatedAt'])
+                              && request.resource.data.collections is list
+                              && request.resource.data.collections.size() <= 500
+                              && request.resource.data.updatedAt == request.time;
+        allow list, delete: if false;
+
+        match /records/{coll} {
+          allow read, write: if false;  // container documents are never used
+
+          match /items/{objectId} {
+            allow get, list: if canAccess(appId, uid);
+
+            allow create: if canAccess(appId, uid)
+                          && validEntity(request.resource.data, appId, uid, coll, objectId);
+
+            allow update: if canAccess(appId, uid)
+                          && validEntity(request.resource.data, appId, uid, coll, objectId)
+                          // optimistic concurrency + immutable metadata
+                          && request.resource.data.revision == resource.data.revision + 1
+                          && request.resource.data.createdAt == resource.data.createdAt
+                          && request.resource.data.appId == resource.data.appId
+                          && request.resource.data.ownerId == resource.data.ownerId
+                          && request.resource.data.collection == resource.data.collection
+                          && request.resource.data.id == resource.data.id;
+
+            allow delete: if canAccess(appId, uid);
+          }
+        }
+
+        match /migrations/{migrationId} {
+          allow get, list: if canAccess(appId, uid);
+          allow create, update: if canAccess(appId, uid)
+                                && migrationId.matches('^[A-Za-z0-9_-]{1,128}$')
+                                && request.resource.data.keys().hasOnly([
+                                     'migrationId', 'appId', 'ownerId', 'status', 'sourceMode', 'targetMode',
+                                     'startedAt', 'completedAt', 'sourceSnapshotFingerprint', 'totalRecords',
+                                     'migratedRecords', 'skippedRecords', 'failedRecords', 'conflictRecords',
+                                     'errorCode', 'updatedAt'])
+                                && request.resource.data.migrationId == migrationId
+                                && request.resource.data.appId == appId
+                                && request.resource.data.ownerId == uid
+                                && request.resource.data.updatedAt == request.time;
+          allow delete: if false;
+        }
+
+        // Anything else under a user is denied.
+        match /{rest=**} {
+          allow read, write: if false;
+        }
+      }
+    }
+
+    // Everything not matched above is denied (explicit catch-all for clarity).
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
