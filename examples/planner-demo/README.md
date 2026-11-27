@@ -3,14 +3,15 @@
 Shows the complete integration: provider, timesheet CRUD with `useCollection`, a settings page with
 `StorageModeToggle`, and backup export and restore.
 
+The demo is an npm workspace of the repository: it uses the local framework directly (no packing).
+
 ```bash
-# from the repository root
-npm install && npm run build && npm pack
-cd examples/planner-demo
-cp .env.example .env.local
+# from the repository root (PowerShell or bash)
 npm install
-npm run dev            # http://localhost:3000 — LOCAL mode works with no Firebase config
+cp examples/planner-demo/.env.example examples/planner-demo/.env.local    # PowerShell: Copy-Item
+npm run demo           # http://localhost:3000
 ```
+After changing framework code, stop and re-run `npm run demo` (it rebuilds `dist/`).
 
 ## Full flow against the Firebase emulators
 
@@ -22,9 +23,8 @@ curl -X PATCH -H "Authorization: Bearer owner" -H "Content-Type: application/jso
   "http://127.0.0.1:8080/v1/projects/demo-commonbase/databases/(default)/documents/applications/planner" \
   -d '{"fields":{"status":{"stringValue":"active"},"selfEnrollment":{"booleanValue":true}}}'
 
-# terminal 2
-cd examples/planner-demo
-NEXT_PUBLIC_USE_EMULATORS=true npm run dev
+# terminal 2 (repository root) — set NEXT_PUBLIC_USE_EMULATORS=true in examples/planner-demo/.env.local
+npm run demo
 ```
 
 1. Add a few timesheets (LOCAL).

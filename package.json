@@ -41,7 +41,9 @@
     "test:all": "npm run test && npm run test:emulator",
     "admin": "node scripts/commonbase-admin.mjs",
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "prepare": "npm run build",
+    "demo": "npm run build && npm run dev -w planner-demo"
   },
   "peerDependencies": {
     "firebase": ">=10.12.0",
@@ -77,5 +79,8 @@
     "react-dom": "^19.3.1",
     "typescript": "5.6",
     "vitest": "^2.1.9"
-  }
+  },
+  "workspaces": [
+    "examples/*"
+  ]
 }

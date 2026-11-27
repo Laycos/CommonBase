@@ -92,10 +92,11 @@ npm run test:emulator    # security rules + integration tests on the Firebase Em
 npm run build            # ESM + .d.ts into dist/
 ```
 
-Run the demo:
+Run the demo (npm workspaces — one install at the root, the demo uses the local framework directly):
 ```bash
-npm run build && npm pack                     # produces n4a-commonbase-0.1.0.tgz used by the example
-cd examples/planner-demo && cp .env.example .env.local && npm install && npm run dev
+npm install                                   # installs everything and builds dist/ (prepare script)
+cp examples/planner-demo/.env.example examples/planner-demo/.env.local
+npm run demo                                  # rebuilds the framework, then starts the demo on http://localhost:3000
 ```
 LOCAL mode works without any Firebase configuration. For CLOUD mode against emulators, see `examples/planner-demo/README.md`.
 
