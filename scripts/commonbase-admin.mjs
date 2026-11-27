@@ -12,7 +12,7 @@
  *   node scripts/commonbase-admin.mjs suspend <appId> <uid|email>
  *   node scripts/commonbase-admin.mjs set-claims <uid|email> <appId,appId,...>
  *
- * Common options: --project <id>  --database <id> (default "commonbase")
+ * Common options: --project <id>  --database <id> (default "(default)")
  */
 import { initializeApp, applicationDefault } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
@@ -27,9 +27,9 @@ const opt = (name) => {
 const positional = args.filter((a, i) => !a.startsWith("--") && !(i > 0 && ["--name", "--project", "--database"].includes(args[i - 1])));
 const [command, ...rest] = positional;
 
-const projectId = opt("project") ?? process.env.GCLOUD_PROJECT ?? process.env.FIREBASE_PROJECT_ID;
+const projectId = opt("project") ?? process.env.GCLOUD_PROJECT ?? process.env.FIREBASE_PROJECT_ID ?? "commonbase-41489";
 const app = initializeApp({ ...(process.env.FIRESTORE_EMULATOR_HOST ? {} : { credential: applicationDefault() }), ...(projectId ? { projectId } : {}) });
-const ctx = { app, databaseId: opt("database") ?? "commonbase" };
+const ctx = { app, databaseId: opt("database") ?? process.env.COMMONBASE_DATABASE_ID ?? "(default)" };
 
 async function resolveUid(idOrEmail) {
   if (!idOrEmail?.includes("@")) return idOrEmail;

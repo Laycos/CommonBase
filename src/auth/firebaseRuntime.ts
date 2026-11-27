@@ -11,7 +11,7 @@ export interface CloudConfig {
   firebase?: FirebaseOptions;
   /** Alternatively, reuse an already initialized FirebaseApp. */
   firebaseApp?: FirebaseApp;
-  /** Firestore database ID. Defaults to "commonbase"; use "(default)" if the project has no named database. */
+  /** Firestore database ID. Defaults to "(default)"; set a name (e.g. "commonbase") to use a named database. */
   firestoreDatabaseId?: string;
   /** Enables Firestore persistent (IndexedDB) cache. Off by default; see docs/TECHNICAL_SPEC.md#offline. */
   offlinePersistence?: boolean;
@@ -35,7 +35,7 @@ export interface FirebaseRuntime {
   firestoreSdk: FirestoreSdk;
 }
 
-export const DEFAULT_DATABASE_ID = "commonbase";
+export const DEFAULT_DATABASE_ID = "(default)";
 const APP_NAME = "n4a-commonbase";
 
 export function validateCloudConfig(cfg: CloudConfig | undefined): asserts cfg is CloudConfig {

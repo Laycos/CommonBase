@@ -19,7 +19,7 @@ persistence backends, and needs no application server:
 │        │                                      │   AuthenticationManager · AppAuthorization                 │
 └────────┼──────────────────────────────────────┼────────────────────────────────────────────────────────────┘
          ▼                                      ▼
-   window.localStorage              Firebase Auth + Cloud Firestore, database "commonbase"
+   window.localStorage              Firebase Auth + Cloud Firestore, database "(default)"
    commonbase:v1:{app}:{profile}:…  applications/{appId}/users/{uid}/records/{collection}/items/{id}
                                      enforced by firebase/firestore.rules (deny by default)
 ```
@@ -69,7 +69,7 @@ persistence backends, and needs no application server:
 - Browser-only state: LocalStorage (records, journal, settings), IndexedDB (Firebase Auth session and the optional Firestore cache).
 - No server process or server filesystem is needed. It is compatible with static export and with
   Vercel serverless/edge deployments on independent domains.
-- A shared Firebase project with one named Firestore database (`commonbase`). The web config is
+- A shared Firebase project (`commonbase-41489`) with one Firestore database (`(default)`, eur3). The web config is
   public, and isolation comes from the rules (see [SECURITY.md](SECURITY.md)).
 - Optional trusted components, run by operators only: `scripts/commonbase-admin.mjs` and an
   enrollment route built from `@n4a/commonbase/server`.

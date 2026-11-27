@@ -164,7 +164,7 @@ describe("CommonBase against the Firebase emulators", () => {
     expect(await cloud.get(scope, "timesheets", "x")).toMatchObject({ revision: 3, data: { clientId: "L", days: 5 } });
   });
 
-  it("the named 'commonbase' database (default config) is protected by the same rules", async () => {
+  it("a named database ('commonbase') is protected by the same rules", async () => {
     const { client } = makeClient("planner", new MemoryStorage(), "commonbase");
     const user = await client.auth.signUpWithEmail(email(), "secret123");
     // The registry lives per database: planner is not registered in 'commonbase' here → denied.

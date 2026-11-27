@@ -1,6 +1,6 @@
 {
   "firestore": {
-    "database": "commonbase",
+    "database": "(default)",
     "rules": "firebase/firestore.rules",
     "indexes": "firebase/firestore.indexes.json"
   },

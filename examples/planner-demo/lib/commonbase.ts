@@ -34,7 +34,7 @@ export const commonBaseConfig: CommonBaseConfig = {
     : useEmulators
       ? { firebase: { apiKey: "demo-key", authDomain: "localhost", projectId: "demo-commonbase", appId: "demo-app" } }
       : {}),
-  firestoreDatabaseId: process.env.NEXT_PUBLIC_COMMONBASE_DATABASE_ID || "commonbase",
+  firestoreDatabaseId: process.env.NEXT_PUBLIC_COMMONBASE_DATABASE_ID || "(default)",
   ...(useEmulators
     ? { emulators: { firestore: { host: "127.0.0.1", port: 8080 }, auth: { url: "http://127.0.0.1:9099" } } }
     : {}),

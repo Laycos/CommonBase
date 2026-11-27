@@ -2,19 +2,20 @@
 
 ## 1. Project and database
 1. Create **one** Firebase project for CommonBase (Blaze plan recommended for named databases and App Check).
-2. Firestore → **Create database** → database ID **`commonbase`**, in the location closest to your users (production mode).
-   If your project can only use `(default)`, set `firestoreDatabaseId: "(default)"` in every app's config.
+2. Firestore → **Create database** → database ID **`(default)`**, location **`eur3` (Europe)**, production mode.
+   Current N4A project: **`commonbase-41489`**. (A named database is also supported: set `firestoreDatabaseId`
+   in every app and `"database"` in `firebase.json`.)
 3. Authentication → Sign-in method: enable **Email/Password** and optionally **Google**.
 4. Authentication → Settings → **Authorized domains**: add every N4A app domain (e.g. `planner.n4a.app`, `*.vercel.app` preview domains as needed).
 5. Project settings → Your apps → **Web app** → copy the config into each app's `NEXT_PUBLIC_FIREBASE_*` variables.
    This config is public, and the rules provide the security.
 
 ## 2. Deploy the central rules and indexes
-`firebase.json` in this repository targets the `commonbase` database:
+`firebase.json` targets the `(default)` database and `.firebaserc` selects project `commonbase-41489`:
 ```bash
 npm i -g firebase-tools
 firebase login
-firebase use --add <your-project-id>
+firebase use default        # → commonbase-41489 (from .firebaserc)
 firebase deploy --only firestore:rules,firestore:indexes
 ```
 Rules and indexes are deployed **only from this repository**, never from individual apps.
@@ -46,7 +47,7 @@ node scripts/commonbase-admin.mjs suspend planner mallory@example.com --project 
 firebase emulators:start --only firestore,auth --project demo-commonbase
 # seed the registry (rules bypass with "Bearer owner" works only on the emulator)
 curl -X PATCH -H "Authorization: Bearer owner" -H "Content-Type: application/json" \
-  "http://127.0.0.1:8080/v1/projects/demo-commonbase/databases/commonbase/documents/applications/planner" \
+  "http://127.0.0.1:8080/v1/projects/demo-commonbase/databases/(default)/documents/applications/planner" \
   -d '{"fields":{"status":{"stringValue":"active"},"selfEnrollment":{"booleanValue":true}}}'
 ```
 Then run the app with `NEXT_PUBLIC_USE_EMULATORS=true` (see the planner demo).

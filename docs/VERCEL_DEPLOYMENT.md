@@ -8,8 +8,8 @@ framework itself needs no server, cron job, filesystem or long-running process.
 2. Environment variables (Production + Preview):
    | Variable | Value |
    |---|---|
-   | `NEXT_PUBLIC_FIREBASE_API_KEY` / `_AUTH_DOMAIN` / `_PROJECT_ID` / `_APP_ID` | Public web config of the shared CommonBase project |
-   | `NEXT_PUBLIC_COMMONBASE_DATABASE_ID` | `commonbase` |
+   | `NEXT_PUBLIC_FIREBASE_API_KEY` / `_AUTH_DOMAIN` / `_PROJECT_ID` / `_APP_ID` | Public web config of the shared CommonBase project (`commonbase-41489`, see `examples/planner-demo/.env.example`) |
+   | `NEXT_PUBLIC_COMMONBASE_DATABASE_ID` | `(default)` |
 3. Add the production and preview domains to **Firebase Auth → Authorized domains**.
 4. Deploy. Pages using CommonBase prerender statically: storage access happens only after hydration.
 
@@ -30,7 +30,7 @@ export const runtime = "nodejs";
 const app = getApps()[0] ?? initializeApp({ credential: cert(JSON.parse(process.env.COMMONBASE_SERVICE_ACCOUNT!)) });
 
 export const POST = createEnrollmentHandler(
-  { app, databaseId: "commonbase" },
+  { app, databaseId: "(default)" },
   { canEnroll: async ({ uid, emailVerified }) => emailVerified && (await hasActiveSubscription(uid)) },
   ["planner"],                        // this deployment may only enroll into its own app
 );

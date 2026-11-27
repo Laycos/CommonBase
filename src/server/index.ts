@@ -13,7 +13,7 @@ const APP_ID = /^[a-z][a-z0-9-]{1,47}$/;
 
 export interface AdminContext {
   app: App;
-  /** Firestore database id (default "commonbase"). */
+  /** Firestore database id (default "(default)"). */
   databaseId?: string;
   /** Custom claim holding authorized appIds (default "cbApps"). */
   appsClaim?: string;
@@ -25,7 +25,7 @@ function assertAppId(appId: string): void {
 
 async function db(ctx: AdminContext) {
   const { getFirestore } = await import("firebase-admin/firestore");
-  return getFirestore(ctx.app, ctx.databaseId ?? "commonbase");
+  return getFirestore(ctx.app, ctx.databaseId ?? "(default)");
 }
 
 /** Registers (or updates) an application in the registry. */

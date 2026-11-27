@@ -19,7 +19,7 @@ npm run dev            # http://localhost:3000 — LOCAL mode works with no Fire
 npx firebase emulators:start --only firestore,auth --project demo-commonbase
 # register "planner" with self-enrollment in the emulator's commonbase database
 curl -X PATCH -H "Authorization: Bearer owner" -H "Content-Type: application/json" \
-  "http://127.0.0.1:8080/v1/projects/demo-commonbase/databases/commonbase/documents/applications/planner" \
+  "http://127.0.0.1:8080/v1/projects/demo-commonbase/databases/(default)/documents/applications/planner" \
   -d '{"fields":{"status":{"stringValue":"active"},"selfEnrollment":{"booleanValue":true}}}'
 
 # terminal 2

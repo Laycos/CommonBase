@@ -21,7 +21,7 @@ interface CommonBaseConfig {
   schemaVersion?: number; schemas?: SchemaMap; strictSchemas?: boolean;
   localProfileId?: string; storage?: KeyValueStorage | (() => KeyValueStorage | null);
   // cloud
-  firebase?: FirebaseOptions; firebaseApp?: FirebaseApp; firestoreDatabaseId?: string /* "commonbase" */;
+  firebase?: FirebaseOptions; firebaseApp?: FirebaseApp; firestoreDatabaseId?: string /* "(default)" */;
   offlinePersistence?: boolean; authPersistence?: "indexedDB" | "session" | "memory";
   emulators?: { firestore?: { host; port }; auth?: { url } };
   appsClaim?: string /* "cbApps" */; allowSelfEnrollment?: boolean; writeTimeoutMs?: number /* 20000 */;
@@ -120,6 +120,6 @@ No listeners are opened unless `subscribe`/`useCollection` is used, and they are
 |---|---|---|
 | Unit (Vitest, Node) | `npm test` | serialization, namespace, schemas, errors/retry, LocalStorage adapter (CRUD, isolation, pagination, quota, rollback, SSR), client (repositories, modes, no-fallback, export/import), migration (21 scenarios against an in-memory cloud that enforces the same preconditions as the rules), React SSR |
 | Security rules (emulator) | `npm run test:emulator` | 27 allow/deny cases: auth, ownership, cross-app, claims, suspension, disabled/unregistered apps, spoofed metadata, envelope shape, revisions, registry/membership protection, self-enrollment, collection groups, batch limits |
-| Integration (emulator) | `npm run test:emulator` | real Firebase SDK + Auth emulator: self-enrollment, migration with verification, CRUD/query/pagination, idempotency, export, unauthorized users, cross-app isolation via forged adapters, revision and migration conflicts, named `commonbase` database |
+| Integration (emulator) | `npm run test:emulator` | real Firebase SDK + Auth emulator: self-enrollment, migration with verification, CRUD/query/pagination, idempotency, export, unauthorized users, cross-app isolation via forged adapters, revision and migration conflicts, named databases |
 
 The emulator suites need Java 11+ and use the `demo-commonbase` project, so no real project or data is ever touched.
