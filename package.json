@@ -33,13 +33,15 @@
     "scripts"
   ],
   "scripts": {
-    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "build": "npm run clean && tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run --project unit",
     "test:watch": "vitest --project unit",
     "test:emulator": "firebase emulators:exec --only firestore,auth --project demo-commonbase \"vitest run --project emulator\"",
     "test:all": "npm run test && npm run test:emulator",
-    "admin": "node scripts/commonbase-admin.mjs"
+    "admin": "node scripts/commonbase-admin.mjs",
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "prepack": "npm run build"
   },
   "peerDependencies": {
     "firebase": ">=10.12.0",
