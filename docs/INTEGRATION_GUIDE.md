@@ -5,8 +5,9 @@ This walkthrough uses the Planner app. `examples/planner-demo` is the complete, 
 ## 1. Install
 
 ```bash
-npm install @n4a/commonbase zod firebase
+npm install github:Laycos/CommonBase#main zod firebase
 ```
+The package is installed straight from the public GitHub repository (it is not on the npm registry); npm builds `dist/` during install. Pin a tag (`#v0.1.0`) in production. French step-by-step procedure: [NOUVELLE_APP.md](NOUVELLE_APP.md).
 `firebase` is only needed if the app offers CLOUD mode, and it is loaded lazily.
 
 ## 2. Declare schemas and configuration

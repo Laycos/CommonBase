@@ -111,6 +111,7 @@ LOCAL mode works without any Firebase configuration. For CLOUD mode against emul
 | [Security](docs/SECURITY.md) | Threat model, entitlement model, rules guarantees, **limits of shared credentials**, LocalStorage caveats, privacy |
 | [Migration](docs/MIGRATION.md) | Phases, progress weighting, conflicts, failure handling, cancellation (no rollback), CLOUD→LOCAL |
 | [Integration guide](docs/INTEGRATION_GUIDE.md) | Step-by-step integration into a Next.js app |
+| [Nouvelle app (FR)](docs/NOUVELLE_APP.md) | Mode opératoire : intégrer CommonBase dans une nouvelle app (install GitHub, env, Firebase, Vercel) |
 | [Firebase setup](docs/FIREBASE_SETUP.md) | Shared project, rules deployment, registry administration, emulators |
 | [Vercel deployment](docs/VERCEL_DEPLOYMENT.md) | Per-app deployment, optional enrollment route, headers |
 | [Roadmap](docs/ROADMAP.md) | IndexedDB, App Check, sync, React Native… |
